@@ -36,6 +36,7 @@ import { fstat } from "fs";
 
 import xml2js from 'xml2js';
 import axios from 'axios';
+import { hubFileUrl, hubFileRequest } from './hubFile';
 
 
 
@@ -132,7 +133,7 @@ export class FileExplorer {
           document.body.removeChild(element);
         } else {
           var element = document.createElement("a");
-          element.setAttribute("href", "/sceen/_?u=" + path._server_id);
+          element.setAttribute("href", hubFileUrl(path._server_id));
           element.setAttribute("download", file.name);
           element.click();
         }
@@ -146,7 +147,8 @@ export class FileExplorer {
     return new Promise(async (resolve, reject) => {
       xmlFile._ptr.load(path => {
         const server_id = path._server_id;
-        axios.get(`/sceen/_?u=${server_id}`, { responseEncoding: 'utf8' }).then(
+        const req = hubFileRequest(server_id);
+        axios.get(req.url, { responseEncoding: 'utf8', headers: req.headers }).then(
           (data) => {
             xml2js.parseStringPromise(data.data, { mergeAttrs: true, explicitArray: false, preserveWhitespace: true })
               .then(result => {
