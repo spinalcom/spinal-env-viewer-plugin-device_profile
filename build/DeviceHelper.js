@@ -38,6 +38,7 @@ import AttributeService from "spinal-env-viewer-plugin-documentation-service";
 import { SpinalContext, SpinalGraphService, SpinalNode, SPINAL_RELATION_LST_PTR_TYPE, SPINAL_RELATION_PTR_LST_TYPE } from "spinal-env-viewer-graph-service";
 import { PART_RELATION_NAME, PART_RELATION_TYPE, DEVICE_RELATION_NAME, DEVICE_RELATION_TYPE, DEVICE_TYPE, DEVICE_PROFILES_TYPE } from "../constants";
 import { spinalEventEmitter } from "spinal-env-viewer-plugin-event-emitter";
+import { childrenIdsOf } from "./childrenIds";
 
 class DeviceHelper {
 	static initialize() {
@@ -601,7 +602,8 @@ class DeviceHelper {
 		var item_list = [];
 
 		const node = SpinalGraphService.getRealNode(nodeId);
-		const itemsId = node.getChildrenIds();
+		// (a profile past 256 items does not list them with its node on a converted hub: asked to the hub)
+		const itemsId = await childrenIdsOf(node);
 
 		for (var it in itemsId) {
 			const item = await SpinalGraphService.getNodeAsync(itemsId[it]);
@@ -661,7 +663,8 @@ class DeviceHelper {
 		var item_list = [];
 
 		const node = SpinalGraphService.getRealNode(nodeId);
-		const itemsId = node.getChildrenIds();
+		// (a profile past 256 items does not list them with its node on a converted hub: asked to the hub)
+		const itemsId = await childrenIdsOf(node);
 
 		for (var it in itemsId) {
 			const item = await SpinalGraphService.getNodeAsync(itemsId[it]);
