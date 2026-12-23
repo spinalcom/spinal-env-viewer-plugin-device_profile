@@ -177,6 +177,7 @@ import {
 } from "spinal-env-viewer-graph-service";
 
 import { DeviceHelper } from "../build/DeviceHelper";
+import { childrenIdsOfId } from "../build/childrenIds";
 
 export default {
   name: "DialogItemDetail",
@@ -239,6 +240,9 @@ export default {
     arrangeTabs: async function () {
 
 
+      // (the children of the inputs / outputs node, asked once per node: past 256 on a converted hub they are not
+      // listed with the node and come from the hub)
+      const selectedIdsOf = {};
       for (var key in this.ioTab) {
         if (key === "others") continue;
         const values = this.ioTab[key];
@@ -249,7 +253,8 @@ export default {
           const backup = key.toLowerCase().includes("input") ? this.backupInput : this.backupOutput;
           const selected = key.toLowerCase().includes("input") ? this.selectedInputs : this.selectedOutputs;
 
-          this.chooseBetweenTables(values[elt], id, list, selected, backup);
+          if (!Object.prototype.hasOwnProperty.call(selectedIdsOf, id)) selectedIdsOf[id] = await childrenIdsOfId(id);
+          this.chooseBetweenTables(values[elt], selectedIdsOf[id], list, selected, backup);
         }
       }
 
@@ -288,10 +293,8 @@ export default {
       // this.backupInput = this.inputTab;
       // this.backupOutput = this.outputTab;
     },
-    chooseBetweenTables: function (elementToAdd, nodeId, entryTab, selectedTab, backup = 0) {
-
-      var selectedIds = [];
-      selectedIds = SpinalGraphService.getChildrenIds(nodeId);
+    // selectedIds: the ids of the children of the inputs / outputs node (childrenIdsOfId)
+    chooseBetweenTables: function (elementToAdd, selectedIds, entryTab, selectedTab, backup = 0) {
 
       backup.push(elementToAdd);
 
