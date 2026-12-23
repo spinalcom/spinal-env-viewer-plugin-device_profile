@@ -60,3 +60,19 @@ export async function childrenIdsOfId(nodeId) {
 	if (!node) return SpinalGraphService.getChildrenIds(nodeId);
 	return childrenIdsOf(node);
 }
+
+/**
+ * The info.id of every child of the node of a node ref (getInfo, getChildren, getNodeAsync...), on every hub. To use
+ * in place of ref.childrenIds: on a converted hub that one leaves out a relation of more than 256 children until the
+ * program holds them all. A node the graph service no longer has is asked to the hub (getRealNodeAsync, graph service
+ * 2.0); if it cannot be found, the ref's childrenIds as before.
+ * @param {SpinalNodeRef} ref
+ * @returns {Promise<string[]>}
+ */
+export async function childrenIdsOfRef(ref) {
+	const id = ref.id && typeof ref.id.get === "function" ? ref.id.get() : ref.id;
+	let node = SpinalGraphService.getRealNode(id);
+	if (!node && typeof SpinalGraphService.getRealNodeAsync === "function") node = await SpinalGraphService.getRealNodeAsync(id);
+	if (!node) return ref.childrenIds;
+	return childrenIdsOf(node);
+}

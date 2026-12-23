@@ -38,7 +38,7 @@ import AttributeService from "spinal-env-viewer-plugin-documentation-service";
 import { SpinalContext, SpinalGraphService, SpinalNode, SPINAL_RELATION_LST_PTR_TYPE, SPINAL_RELATION_PTR_LST_TYPE } from "spinal-env-viewer-graph-service";
 import { PART_RELATION_NAME, PART_RELATION_TYPE, DEVICE_RELATION_NAME, DEVICE_RELATION_TYPE, DEVICE_TYPE, DEVICE_PROFILES_TYPE } from "../constants";
 import { spinalEventEmitter } from "spinal-env-viewer-plugin-event-emitter";
-import { childrenIdsOf } from "./childrenIds";
+import { childrenIdsOf, childrenIdsOfRef } from "./childrenIds";
 
 class DeviceHelper {
 	static initialize() {
@@ -619,7 +619,7 @@ class DeviceHelper {
 				outputs: [],
 			});
 
-			const inputsNodeId = (await SpinalGraphService.getChildren(item.id, "hasInputs"))[0].childrenIds;
+			const inputsNodeId = await childrenIdsOfRef((await SpinalGraphService.getChildren(item.id, "hasInputs"))[0]);
 			for (var ids in inputsNodeId) {
 				const input = await SpinalGraphService.getNodeAsync(inputsNodeId[ids]);
 				const IDX = await this.getAttributeByLabelAndCategory(inputsNodeId[ids], "default", "IDX");
@@ -630,7 +630,7 @@ class DeviceHelper {
 				});
 			}
 
-			const outputsNodeId = (await SpinalGraphService.getChildren(item.id, "hasOutputs"))[0].childrenIds;
+			const outputsNodeId = await childrenIdsOfRef((await SpinalGraphService.getChildren(item.id, "hasOutputs"))[0]);
 			for (var idss in outputsNodeId) {
 				const output = await SpinalGraphService.getNodeAsync(outputsNodeId[idss]);
 				const IDX = await this.getAttributeByLabelAndCategory(outputsNodeId[idss], "default", "IDX");
@@ -679,7 +679,7 @@ class DeviceHelper {
 				outputs: [],
 			});
 
-			const inputsNodeId = (await SpinalGraphService.getChildren(item.id, "hasInputs"))[0].childrenIds;
+			const inputsNodeId = await childrenIdsOfRef((await SpinalGraphService.getChildren(item.id, "hasInputs"))[0]);
 			for (var ids in inputsNodeId) {
 				const input = await SpinalGraphService.getNodeAsync(inputsNodeId[ids]);
 				const IDX = await this.getAttributeByLabelAndCategory(inputsNodeId[ids], "default", "IDX");
@@ -690,7 +690,7 @@ class DeviceHelper {
 				});
 			}
 
-			const outputsNodeId = (await SpinalGraphService.getChildren(item.id, "hasOutputs"))[0].childrenIds;
+			const outputsNodeId = await childrenIdsOfRef((await SpinalGraphService.getChildren(item.id, "hasOutputs"))[0]);
 			for (var idss in outputsNodeId) {
 				const output = await SpinalGraphService.getNodeAsync(outputsNodeId[idss]);
 				const IDX = await this.getAttributeByLabelAndCategory(outputsNodeId[idss], "default", "IDX");
@@ -739,7 +739,7 @@ class DeviceHelper {
 	static async listItemInTab(node) {
 		var tab2 = [];
 		// console.log(node);
-		var children = await node.childrenIds;
+		var children = await childrenIdsOfRef(node);
 
 		for (var elt in children) {
 			var childNode = await SpinalGraphService.getNodeAsync(children[elt]);
@@ -854,7 +854,7 @@ class DeviceHelper {
 		var nodeParent2 = await SpinalGraphService.getNodeAsync(parent2[0].id._data);
 		var child = await SpinalGraphService.getChildren(nodeParent2.id, "hasBacnetValues");
 		var childrenNetworkValues = await SpinalGraphService.getChildren(child[0].id, "hasNetworkValues");
-		var childrenNetworkValuesIds = childrenNetworkValues[0].childrenIds;
+		var childrenNetworkValuesIds = await childrenIdsOfRef(childrenNetworkValues[0]);
 
 		// networks values
 		for (var elt in childrenNetworkValuesIds) {
@@ -872,7 +872,7 @@ class DeviceHelper {
 
 		//Analog Input
 		var childrenAnalogInputs = await SpinalGraphService.getChildren(child[0].id, "hasAnalogInputs");
-		var childrenAnalogInputsIds = childrenAnalogInputs[0].childrenIds;
+		var childrenAnalogInputsIds = await childrenIdsOfRef(childrenAnalogInputs[0]);
 		for (let ai in childrenAnalogInputsIds) {
 			var analogInputNode = await SpinalGraphService.getNodeAsync(childrenAnalogInputsIds[ai]);
 			const strIDX = await this.getAttributeByLabelAndCategory(childrenAnalogInputsIds[ai], "default", "IDX");
@@ -888,7 +888,7 @@ class DeviceHelper {
 
 		// Binary Input
 		var childrenBinaryInputs = await SpinalGraphService.getChildren(child[0].id, "hasBinaryInputs");
-		var childrenBinaryInputsIds = childrenBinaryInputs[0].childrenIds;
+		var childrenBinaryInputsIds = await childrenIdsOfRef(childrenBinaryInputs[0]);
 		for (let bi in childrenBinaryInputsIds) {
 			var binaryInputNode = await SpinalGraphService.getNodeAsync(childrenBinaryInputsIds[bi]);
 			const strIDX = await this.getAttributeByLabelAndCategory(childrenBinaryInputsIds[bi], "default", "IDX");
@@ -905,7 +905,7 @@ class DeviceHelper {
 		// Multi State Input
 
 		var childrenMultiStateInputs = await SpinalGraphService.getChildren(child[0].id, "hasMultiStateInputs");
-		var childrenMultiStateInputsIds = childrenMultiStateInputs[0].childrenIds;
+		var childrenMultiStateInputsIds = await childrenIdsOfRef(childrenMultiStateInputs[0]);
 		for (let msi in childrenMultiStateInputsIds) {
 			var multiStateInputNode = await SpinalGraphService.getNodeAsync(childrenMultiStateInputsIds[msi]);
 			const strIDX = await this.getAttributeByLabelAndCategory(childrenMultiStateInputsIds[msi], "default", "IDX");
@@ -931,7 +931,7 @@ class DeviceHelper {
 
 		// Analog Values
 		var childrenAnalogValues = await SpinalGraphService.getChildren(child[0].id, "hasAnalogValues");
-		var childrenAnalogValuesIds = childrenAnalogValues[0].childrenIds;
+		var childrenAnalogValuesIds = await childrenIdsOfRef(childrenAnalogValues[0]);
 		for (var elt in childrenAnalogValuesIds) {
 			var analogValueNode = await SpinalGraphService.getNodeAsync(childrenAnalogValuesIds[elt]);
 			const strIDX = await this.getAttributeByLabelAndCategory(childrenAnalogValuesIds[elt], "default", "IDX");
@@ -947,7 +947,7 @@ class DeviceHelper {
 
 		// Binary Value
 		var childrenBinaryValues = await SpinalGraphService.getChildren(child[0].id, "hasBinaryValues");
-		var childrenBinaryValuesIds = childrenBinaryValues[0].childrenIds;
+		var childrenBinaryValuesIds = await childrenIdsOfRef(childrenBinaryValues[0]);
 		for (var elt in childrenBinaryValuesIds) {
 			var binaryValueNode = await SpinalGraphService.getNodeAsync(childrenBinaryValuesIds[elt]);
 			const strIDX = await this.getAttributeByLabelAndCategory(childrenBinaryValuesIds[elt], "default", "IDX");
@@ -963,7 +963,7 @@ class DeviceHelper {
 
 		// Multi-State Value
 		var childrenMSValues = await SpinalGraphService.getChildren(child[0].id, "hasMultiStateValues");
-		var childrenMSValuesIds = childrenMSValues[0].childrenIds;
+		var childrenMSValuesIds = await childrenIdsOfRef(childrenMSValues[0]);
 		for (var elt in childrenMSValuesIds) {
 			var MSValueNode = await SpinalGraphService.getNodeAsync(childrenMSValuesIds[elt]);
 			const strIDX = await this.getAttributeByLabelAndCategory(childrenMSValuesIds[elt], "default", "IDX");
@@ -979,7 +979,7 @@ class DeviceHelper {
 
 		// Analog Output
 		var childrenAnalogOutputs = await SpinalGraphService.getChildren(child[0].id, "hasAnalogOutputs");
-		var childrenAnalogOutputsIds = childrenAnalogOutputs[0].childrenIds;
+		var childrenAnalogOutputsIds = await childrenIdsOfRef(childrenAnalogOutputs[0]);
 		for (let ao in childrenAnalogOutputsIds) {
 			var analogOutputNode = await SpinalGraphService.getNodeAsync(childrenAnalogOutputsIds[ao]);
 			const strIDX = await this.getAttributeByLabelAndCategory(childrenAnalogOutputsIds[ao], "default", "IDX");
@@ -1028,7 +1028,7 @@ class DeviceHelper {
 		var parent2 = await SpinalGraphService.getParents(nodeParent1.id, "hasItemList");
 		var nodeParent2 = await SpinalGraphService.getNodeAsync(parent2[0].id._data);
 		var child = await SpinalGraphService.getChildren(nodeParent2.id, "hasBacnetValues");
-		var childIds = child[0].childrenIds;
+		var childIds = await childrenIdsOfRef(child[0]);
 		console.log(childIds);
 
 		for (var elt in childIds) {
@@ -1079,7 +1079,7 @@ class DeviceHelper {
 					title = "undefined_";
 					break;
 			}
-			var valueNodeIds = valueNode.childrenIds;
+			var valueNodeIds = await childrenIdsOfRef(valueNode);
 			for (var elt2 in valueNodeIds) {
 				var finalNode = await SpinalGraphService.getNodeAsync(valueNodeIds[elt2]);
 				if (finalNode.name != undefined) {
@@ -1302,7 +1302,7 @@ class DeviceHelper {
 					for (let linkElt = 0; linkElt < linksLength; linkElt++) {
 						//input nv link
 						if (tabLinks[linkElt].type._data == "nv") {
-							let idsToLink = networkValuesNode.childrenIds;
+							let idsToLink = await childrenIdsOfRef(networkValuesNode);
 							let suiteAdded = parseInt(tabLinks[linkElt].suite._data);
 							for (let id in idsToLink) {
 								let nodeToCheck = await SpinalGraphService.getNodeAsync(idsToLink[id]);
@@ -1319,7 +1319,7 @@ class DeviceHelper {
 						}
 						// output av link
 						else if (tab[elt].links[linkElt].type == "av") {
-							let idsToLink = analogValuesNode.childrenIds;
+							let idsToLink = await childrenIdsOfRef(analogValuesNode);
 							let suiteAdded = parseInt(tabLinks[linkElt].suite._data);
 							for (let id in idsToLink) {
 								let nodeToCheck = await SpinalGraphService.getNodeAsync(idsToLink[id]);
@@ -1336,7 +1336,7 @@ class DeviceHelper {
 						}
 						// output bv link
 						else if (tab[elt].links[linkElt].type == "bv") {
-							let idsToLink = binaryValuesNode.childrenIds;
+							let idsToLink = await childrenIdsOfRef(binaryValuesNode);
 							let suiteAdded = parseInt(tabLinks[linkElt].suite._data);
 							for (let id in idsToLink) {
 								let nodeToCheck = await SpinalGraphService.getNodeAsync(idsToLink[id]);
@@ -1353,7 +1353,7 @@ class DeviceHelper {
 						}
 						// output mv link
 						else if (tab[elt].links[linkElt].type == "mv") {
-							let idsToLink = multiStateValuesNode.childrenIds;
+							let idsToLink = await childrenIdsOfRef(multiStateValuesNode);
 							let suiteAdded = parseInt(tabLinks[linkElt].suite._data);
 							for (let id in idsToLink) {
 								let nodeToCheck = await SpinalGraphService.getNodeAsync(idsToLink[id]);
