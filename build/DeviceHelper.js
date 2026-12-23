@@ -985,8 +985,8 @@ class DeviceHelper {
 			const strIDX = await this.getAttributeByLabelAndCategory(childrenAnalogOutputsIds[ao], "default", "IDX");
 			var idx = parseInt(strIDX);
 			var name = analogOutputNode.name._data;
-			var title = "BI_" + (idx + 1);
-			inputTab.push({
+			var title = "AO_" + (idx + 1);
+			outputTab.push({
 				title: title,
 				name: name,
 				idx: idx,

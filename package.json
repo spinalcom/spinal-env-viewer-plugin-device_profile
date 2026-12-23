@@ -1,10 +1,10 @@
 {
 	"name": "spinal-env-viewer-plugin-device_profile",
-	"version": "2.2.4",
+	"version": "2.2.5",
 	"description": "",
 	"main": "index.js",
 	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1"
+		"test": "node --test"
 	},
 	"keywords": [],
 	"author": "",
